@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Study — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Study session{% if deck %} — {{ deck.name }}{% endif %}</h2>
+  <p class="help">{{ cards|length }} card(s) due. Read the front, recall the answer, then mark whether you knew it.</p>
+  {% if cards %}
+  {% for card in cards %}
+  <div class="card" style="box-shadow: none; border: 1px solid #ddd;">
+    <h3>{{ card.front }}</h3>
+    <details>
+      <summary>Reveal answer</summary>
+      <p><strong>{{ card.back }}</strong></p>
+    </details>
+    <div class="btn-row" style="margin-top: 10px;">
+      <form class="inline" method="post" action="{{ url_for('review', card_id=card.id) }}">
+        <input type="hidden" name="known" value="yes">
+        {% if deck_id %}<input type="hidden" name="deck_id" value="{{ deck_id }}">{% endif %}
+        <button class="btn small" type="submit">I knew it</button>
+      </form>
+      <form class="inline" method="post" action="{{ url_for('review', card_id=card.id) }}">
+        <input type="hidden" name="known" value="no">
+        {% if deck_id %}<input type="hidden" name="deck_id" value="{{ deck_id }}">{% endif %}
+        <button class="btn small danger" type="submit">I didn't know it</button>
+      </form>
+    </div>
+    <p class="help">Streak {{ card.streak }} &middot; reviewed {{ card.reviews }} time(s)</p>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="empty">Nothing due — all caught up!</p>
+  {% endif %}
+  <div class="btn-row"><a class="btn secondary" href="{{ url_for('index') }}">Back to decks</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Decks</div><div class="value">{{ stats.decks }}</div></div>
+  <div class="stat"><div class="label">Cards</div><div class="value">{{ stats.cards }}</div></div>
+  <div class="stat"><div class="label">Due now</div><div class="value {{ 'red' if stats.due else '' }}">{{ stats.due }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Study now</h2>
+  <p>Review the cards that are due — known cards come back later, unknown cards come back tomorrow.</p>
+  <a class="btn" href="{{ url_for('study') }}">Study all due cards ({{ stats.due }})</a>
+</div>
+
+<div class="card">
+  <h2>Create a deck</h2>
+  <form method="post" action="{{ url_for('add_deck') }}">
+    <div class="form-row">
+      <div class="field"><label for="dname">Deck name</label><input type="text" id="dname" name="name" placeholder="e.g. Python Basics" required></div>
+      <div class="field"><label for="ddesc">Description</label><input type="text" id="ddesc" name="description" placeholder="What is this deck about?"></div>
+    </div>
+    <button class="btn" type="submit">Create deck</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Decks</h2>
+  {% if decks %}
+  <table>
+    <thead><tr><th>Deck</th><th>Cards</th><th>Due</th><th>Mastered</th><th>Accuracy</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for d in decks %}
+      <tr>
+        <td><strong>{{ d.name }}</strong><br><span class="help">#{{ d.id }} &middot; {{ d.description or 'No description' }}</span></td>
+        <td class="num">{{ d.total }}</td>
+        <td class="num">{% if d.due %}<span class="badge amber">{{ d.due }} due</span>{% else %}0{% endif %}</td>
+        <td class="num">{{ d.mastered }}</td>
+        <td class="num">{{ d.accuracy if d.accuracy is not none else '&ndash;' }}{% if d.accuracy is not none %}%{% endif %}</td>
+        <td><div class="btn-row">
+          <a class="btn small" href="{{ url_for('study', deck=d.id) }}">Study</a>
+          <a class="btn small secondary" href="{{ url_for('deck_detail', deck_id=d.id) }}">Manage</a>
+          <form class="inline" method="post" action="{{ url_for('delete_deck', deck_id=d.id) }}">
+            <button class="btn small danger" type="submit" data-confirm="Delete deck '{{ d.name }}' and all its cards?">Delete</button>
+          </form>
+        </div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No decks yet. Create one above.</p>
+  {% endif %}
+  <p class="help">Mastered = streak of 3 or more "known" answers. Review intervals: 1, 3, 7, 14, 30 days.</p>
+</div>
+{% endblock %}
